@@ -1,5 +1,5 @@
 app = "elixir-ipsum"
-primary_region = "sea"
+primary_region = "sjc"
 
 [build]
   build-target = "release"

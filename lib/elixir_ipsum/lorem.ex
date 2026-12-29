@@ -19,7 +19,7 @@ defmodule ElixirIpsum.Lorem do
   def kinds, do: [:paragraphs, :sentences, :words, :heading]
 
   @doc "The categories of words that `generate/3` can use."
-  def categories, do: [:classic, :tech, :gen_z, :millennial]
+  def categories, do: [:classic, :tech, :boomer, :gen_x, :millennial, :gen_z, :gen_alpha]
 
   @doc """
   The highest count allowed for a kind.

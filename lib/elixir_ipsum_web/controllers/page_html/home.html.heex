@@ -29,18 +29,14 @@
         </label>
       </fieldset>
 
-      <fieldset class="choices">
-        <legend>Category</legend>
-        <label :for={category <- Lorem.categories()} class="choice">
-          <input
-            type="radio"
-            name="category"
-            value={category}
-            checked={category == :classic}
-          />
-          <span>{category_name(category)}</span>
-        </label>
-      </fieldset>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option :for={category <- Lorem.categories()} value={category}>
+            {category_name(category)}
+          </option>
+        </select>
+      </div>
 
       <div class="field-pair">
         <div class="field">

@@ -36,7 +36,8 @@ defmodule ElixirIpsumWeb.LoremController do
       ],
       category: [
         in: :query,
-        description: "Where the words come from: Latin, tech jargon, Gen Z or millennial slang.",
+        description:
+          "Where the words come from: Latin, tech jargon or the slang of a generation.",
         schema: %Schema{type: :string, enum: Lorem.categories(), default: :classic}
       ],
       start_with_lorem: [

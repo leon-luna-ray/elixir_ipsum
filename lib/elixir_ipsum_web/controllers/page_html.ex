@@ -31,6 +31,8 @@ defmodule ElixirIpsumWeb.PageHTML do
   defp default(%{default: nil}), do: "random"
   defp default(%{default: value}), do: to_string(value)
 
+  defp category_name(:gen_x), do: "Gen X"
   defp category_name(:gen_z), do: "Gen Z"
+  defp category_name(:gen_alpha), do: "Gen Alpha"
   defp category_name(category), do: Phoenix.Naming.humanize(category)
 end

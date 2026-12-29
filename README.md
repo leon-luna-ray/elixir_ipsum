@@ -164,7 +164,7 @@ elixir_ipsum/
 
 - Live site: [https://ipsum.rayluna.app/](https://ipsum.rayluna.app/)
 - App URL: [https://elixir-ipsum.fly.dev/](https://elixir-ipsum.fly.dev/)
-- Repo: [https://github.com/leon-luna-ray/elixir_ipsum_api/](https://github.com/leon-luna-ray/elixir_ipsum_api/)
+- Repo: [https://github.com/leon-luna-ray/elixir_ipsum/](https://github.com/leon-luna-ray/elixir_ipsum/)
 
 ## Contact
 

@@ -1,23 +1,20 @@
-<a class="skip" href="#playground">Skip to the playground</a>
+<div class="split">
+  <div class="panel">
+    <header>
+      <svg class="drop" viewBox="14 7 36 50" aria-hidden="true">
+        <use href={~p"/favicon.svg" <> "#drop"} />
+      </svg>
+      <h1>Elixir Ipsum</h1>
+      <p class="tagline">A free API for placeholder text.</p>
+    </header>
 
-<header class="page">
-  <div class="label">
-    <svg class="label-bottle" viewBox="0 0 64 64" aria-hidden="true">
-      <use href={~p"/favicon.svg" <> "#bottle"} />
-    </svg>
-    <h1 class="label-name">Elixir Ipsum</h1>
-    <p class="label-line">Lorem ipsum, made to order</p>
-    <p class="label-small">
-      A free API for placeholder text. No key, no sign-up, works from any website.
-    </p>
-  </div>
-</header>
-
-<main class="page">
-  <section id="playground" class="playground" aria-labelledby="playground-title" tabindex="-1">
-    <form id="lorem-form" class="controls" action={~p"/api/v1/lorem"} method="get">
-      <h2 id="playground-title">Try it</h2>
-
+    <form
+      id="lorem-form"
+      class="controls"
+      action={~p"/api/v1/lorem"}
+      method="get"
+      aria-label="Try the API"
+    >
       <fieldset class="choices">
         <legend>Type</legend>
         <label :for={kind <- Lorem.kinds()} class="choice">
@@ -31,6 +28,15 @@
           <span>{Phoenix.Naming.humanize(kind)}</span>
         </label>
       </fieldset>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option :for={category <- Lorem.categories()} value={category}>
+            {category_name(category)}
+          </option>
+        </select>
+      </div>
 
       <div class="field-pair">
         <div class="field">
@@ -62,81 +68,69 @@
       </fieldset>
 
       <label class="check">
-        <input type="checkbox" name="start_with_lorem" value="true" checked />
+        <input type="checkbox" name="start_with_lorem" value="true" />
         <span>Start with “Lorem ipsum dolor sit amet”</span>
       </label>
 
       <button type="submit" class="button">Get text</button>
     </form>
 
-    <div class="result">
+    <footer class="credit">
+      Made with Elixir and Phoenix by <a href="https://www.rayluna.dev/">Ray Luna</a>.
+      <a href="https://github.com/leon-luna-ray/elixir_ipsum_api/">Source on GitHub</a>
+    </footer>
+  </div>
+
+  <main class="content">
+    <section aria-labelledby="result-title">
       <div class="result-head">
-        <h3 id="result-title">Response</h3>
+        <h2 id="result-title">Response</h2>
         <p id="status" class="status" role="status">Example</p>
       </div>
-      <pre id="output" class="output" role="region" aria-labelledby="result-title" tabindex="0">{@sample}</pre>
+      <pre id="output" class="output" role="region" aria-label="Response body" tabindex="0">{@sample}</pre>
       <.copy_row id="request-url" label="URL" text={sample_url()} />
       <.copy_row id="request-curl" label="curl" text={~s(curl "#{sample_url()}")} />
-    </div>
-  </section>
+    </section>
 
-  <section aria-labelledby="parameters-title">
-    <h2 id="parameters-title">Parameters</h2>
-    <p>
-      Send a <code>GET</code> request to <code>/api/v1/lorem</code>. Every parameter is optional.
-    </p>
-    <div class="table-scroll" role="region" aria-label="Parameter table" tabindex="0">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">What it does</th>
-            <th scope="col">Values</th>
-            <th scope="col">Default</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr :for={parameter <- ApiSpec.lorem_parameters()}>
-            <th scope="row"><code>{parameter.name}</code></th>
-            <td>{parameter.description}</td>
-            <td>{allowed(parameter.schema)}</td>
-            <td>{default(parameter.schema)}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p>
-      A wrong value returns status 422 and a JSON list of what to fix. JSON responses include the
-      seed, so you can send it back to get the same text again.
-    </p>
-  </section>
-
-  <div class="columns">
-    <section aria-labelledby="examples-title">
-      <h2 id="examples-title">Examples</h2>
-      <ul class="links">
-        <li :for={{name, path} <- examples()}>
-          {name}
-          <a href={path}><code>{path}</code></a>
-        </li>
-      </ul>
+    <section aria-labelledby="parameters-title">
+      <h2 id="parameters-title">Parameters</h2>
+      <p>
+        Send a <code>GET</code>
+        request to <code>/api/v1/lorem</code>. Every parameter is optional.
+      </p>
+      <div class="table-scroll" role="region" aria-label="Parameter table" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">What it does</th>
+              <th scope="col">Values</th>
+              <th scope="col">Default</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={parameter <- ApiSpec.lorem_parameters()}>
+              <th scope="row"><code>{parameter.name}</code></th>
+              <td>{parameter.description}</td>
+              <td>{allowed(parameter.schema)}</td>
+              <td>{default(parameter.schema)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A wrong value returns status 422 and a JSON list of what to fix. JSON responses include the
+        seed, so you can send it back to get the same text again.
+      </p>
     </section>
 
     <section aria-labelledby="routes-title">
-      <h2 id="routes-title">All routes</h2>
+      <h2 id="routes-title">Other routes</h2>
       <ul class="links">
-        <li>Generate text <a href={~p"/api/v1/lorem"}><code>/api/v1/lorem</code></a></li>
-        <li>Swagger UI, with a tester <a href={~p"/docs"}><code>/docs</code></a></li>
-        <li>OpenAPI description <a href={~p"/api/openapi"}><code>/api/openapi</code></a></li>
-        <li>Is it awake? <a href={~p"/health"}><code>/health</code></a></li>
+        <li><a href={~p"/docs"}><code>/docs</code> Swagger UI</a></li>
+        <li><a href={~p"/api/openapi"}><code>/api/openapi</code> OpenAPI description</a></li>
+        <li><a href={~p"/health"}><code>/health</code> Health check</a></li>
       </ul>
     </section>
-  </div>
-</main>
-
-<footer class="page footer">
-  <p>
-    Made with Elixir and Phoenix by <a href="https://www.rayluna.dev/">Ray Luna</a>.
-    <a href="https://github.com/leon-luna-ray/elixir_ipsum_api/">Source on GitHub</a>
-  </p>
-</footer>
+  </main>
+</div>

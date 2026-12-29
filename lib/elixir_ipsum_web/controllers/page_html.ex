@@ -22,7 +22,7 @@ defmodule ElixirIpsumWeb.PageHTML do
     """
   end
 
-  defp sample_url, do: url(~p"/api/v1/lorem?type=paragraphs&count=1&start_with_lorem=true")
+  defp sample_url, do: url(~p"/api/v1/lorem?type=paragraphs&count=1")
 
   defp allowed(%{enum: [_ | _] = values}), do: Enum.join(values, ", ")
   defp allowed(%{type: :boolean}), do: "true, false"
@@ -31,13 +31,8 @@ defmodule ElixirIpsumWeb.PageHTML do
   defp default(%{default: nil}), do: "random"
   defp default(%{default: value}), do: to_string(value)
 
-  defp examples do
-    [
-      {"Three paragraphs", ~p"/api/v1/lorem"},
-      {"A heading", ~p"/api/v1/lorem?type=heading"},
-      {"Fifty words as plain text", ~p"/api/v1/lorem?type=words&count=50&format=text"},
-      {"Two HTML paragraphs that never change",
-       ~p"/api/v1/lorem?count=2&format=html&start_with_lorem=true&seed=42"}
-    ]
-  end
+  defp category_name(:gen_x), do: "Gen X"
+  defp category_name(:gen_z), do: "Gen Z"
+  defp category_name(:gen_alpha), do: "Gen Alpha"
+  defp category_name(category), do: Phoenix.Naming.humanize(category)
 end

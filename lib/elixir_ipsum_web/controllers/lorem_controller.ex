@@ -34,6 +34,12 @@ defmodule ElixirIpsumWeb.LoremController do
           default: 3
         }
       ],
+      category: [
+        in: :query,
+        description:
+          "Where the words come from: Latin, tech jargon or the slang of a generation.",
+        schema: %Schema{type: :string, enum: Lorem.categories(), default: :classic}
+      ],
       start_with_lorem: [
         in: :query,
         description: "Begin with “Lorem ipsum dolor sit amet”.",
@@ -81,13 +87,15 @@ defmodule ElixirIpsumWeb.LoremController do
     %{conn | query_params: params, params: params}
   end
 
-  defp respond(conn, %{type: type, count: count} = params) do
+  defp respond(conn, %{type: type, count: count, category: category} = params) do
     seed = Map.get_lazy(params, :seed, &Lorem.random_seed/0)
-    blocks = Lorem.generate(type, count, seed: seed, start_with_lorem: params.start_with_lorem)
+    opts = [seed: seed, category: category, start_with_lorem: params.start_with_lorem]
+    blocks = Lorem.generate(type, count, opts)
+    text = Lorem.to_text(blocks)
 
     case params.format do
-      :json -> json(conn, %{text: Lorem.to_text(blocks), type: type, count: count, seed: seed})
-      :text -> text(conn, Lorem.to_text(blocks))
+      :json -> json(conn, %{text: text, type: type, count: count, category: category, seed: seed})
+      :text -> text(conn, text)
       :html -> html(conn, Lorem.to_html(blocks, type))
     end
   end

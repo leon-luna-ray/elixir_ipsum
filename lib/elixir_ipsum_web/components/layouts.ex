@@ -4,7 +4,7 @@ defmodule ElixirIpsumWeb.Layouts do
   use ElixirIpsumWeb, :html
 
   @title "Elixir Ipsum | Free lorem ipsum API"
-  @description "A free lorem ipsum API. Pick paragraphs, sentences, words or a heading, and get JSON, plain text or HTML. No key needed."
+  @description "A free lorem ipsum API. Pick paragraphs, sentences, words or a heading, and get JSON, plain text or HTML."
 
   embed_templates "layouts/*"
 

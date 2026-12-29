@@ -21,6 +21,24 @@ defmodule ElixirIpsumWeb.ApiTest do
       assert first == second
     end
 
+    test "uses the classic category by default", %{conn: conn} do
+      default = conn |> get(~p"/api/v1/lorem?seed=42") |> json_response(200)
+      classic = conn |> get(~p"/api/v1/lorem?seed=42&category=classic") |> json_response(200)
+
+      assert default["category"] == "classic"
+      assert default == classic
+    end
+
+    for category <- ~w(tech boomer gen_x millennial gen_z gen_alpha) do
+      test "returns #{category} text in the documented shape", %{conn: conn} do
+        path = "/api/v1/lorem?seed=42&category=" <> unquote(category)
+        body = conn |> get(path) |> json_response(200)
+
+        assert_schema(body, "Lorem", ElixirIpsumWeb.ApiSpec.spec())
+        assert body["category"] == unquote(category)
+      end
+    end
+
     test "treats an empty parameter as left out", %{conn: conn} do
       body = conn |> get("/api/v1/lorem?seed=&count=") |> json_response(200)
       assert body["count"] == 3
@@ -62,6 +80,7 @@ defmodule ElixirIpsumWeb.ApiTest do
           {"count", "count=21"},
           {"count", "type=sentences&count=101"},
           {"count", "type=words&count=501"},
+          {"category", "category=pirate"},
           {"start_with_lorem", "start_with_lorem=maybe"},
           {"format", "format=xml"},
           {"seed", "seed=-1"},

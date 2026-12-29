@@ -6,19 +6,8 @@ defmodule ElixirIpsum.Lorem do
   back with the result. The same seed therefore always gives the same text.
   """
 
-  @words ~w(
-    lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor
-    incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation
-    ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit
-    voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non
-    proident sunt culpa qui officia deserunt mollit anim id est laborum curabitur pretium
-    tincidunt lacus nunc pulvinar sapien ligula viverra mauris orci varius natoque penatibus
-    magnis dis parturient montes nascetur ridiculus mus fusce fermentum odio nec arcu vivamus
-    porta augue felis vitae suscipit massa tristique faucibus integer feugiat scelerisque
-    eleifend donec pharetra vehicula ornare quam vulputate dignissim suspendisse potenti
-  )
-  # A tuple reaches any position instantly. A list has to be walked from the start.
-  @word_tuple List.to_tuple(@words)
+  alias ElixirIpsum.Words
+
   @opening ~w(lorem ipsum dolor sit amet)
   @comma_chance 0.4
   @max_counts %{paragraphs: 20, sentences: 100, words: 500, heading: 1}
@@ -28,6 +17,9 @@ defmodule ElixirIpsum.Lorem do
 
   @doc "The kinds of text that `generate/3` can make."
   def kinds, do: [:paragraphs, :sentences, :words, :heading]
+
+  @doc "The categories of words that `generate/3` can use."
+  def categories, do: [:classic, :tech, :boomer, :gen_x, :millennial, :gen_z, :gen_alpha]
 
   @doc """
   The highest count allowed for a kind.
@@ -48,6 +40,9 @@ defmodule ElixirIpsum.Lorem do
 
     * `:seed` - the same seed gives the same text. Random by default.
     * `:start_with_lorem` - begin with "Lorem ipsum dolor sit amet". `false` by default.
+    * `:category` - where the words come from, one of `categories/0`. `:classic` by default.
+
+  A phrase such as "no cap" counts as two words and is never cut in half.
 
   ## Examples
 
@@ -58,6 +53,9 @@ defmodule ElixirIpsum.Lorem do
       ...>   ElixirIpsum.Lorem.generate(:paragraphs, 2, seed: 7)
       true
 
+      iex> ElixirIpsum.Lorem.generate(:words, 6, category: :gen_z, seed: 3)
+      ["not the vibe solulu aura points"]
+
       iex> length(ElixirIpsum.Lorem.generate(:paragraphs, 4))
       4
   """
@@ -65,8 +63,9 @@ defmodule ElixirIpsum.Lorem do
   def generate(kind, count, opts \\ []) do
     state = :rand.seed_s(:exsss, Keyword.get_lazy(opts, :seed, &random_seed/0))
     opening = if opts[:start_with_lorem], do: @opening, else: []
+    entries = opts |> Keyword.get(:category, :classic) |> Words.entries()
 
-    {blocks, _state} = blocks(kind, count, state, opening)
+    {blocks, _state} = blocks(kind, count, state, opening, entries)
     blocks
   end
 
@@ -93,44 +92,44 @@ defmodule ElixirIpsum.Lorem do
   defp wrap(blocks, tag), do: Enum.map_join(blocks, "\n", &"<#{tag}>#{&1}</#{tag}>")
 
   # One clause per kind. Elixir picks the clause whose arguments match.
-  defp blocks(:paragraphs, count, state, opening) do
-    repeat(count, state, opening, &paragraph/2)
+  defp blocks(:paragraphs, count, state, opening, entries) do
+    repeat(count, state, opening, &paragraph(&1, &2, entries))
   end
 
-  defp blocks(:sentences, count, state, opening) do
-    {sentences, state} = repeat(count, state, opening, &sentence/2)
+  defp blocks(:sentences, count, state, opening, entries) do
+    {sentences, state} = repeat(count, state, opening, &sentence(&1, &2, entries))
     {[Enum.join(sentences, " ")], state}
   end
 
-  defp blocks(:words, count, state, opening) do
-    {words, state} = words(count, state, opening)
+  defp blocks(:words, count, state, opening, entries) do
+    {words, state} = words(count, state, opening, entries)
     {[words], state}
   end
 
-  defp blocks(:heading, _count, state, opening) do
+  defp blocks(:heading, _count, state, opening, entries) do
     {length, state} = between(3, 7, state)
-    {words, state} = words(length, state, opening)
-    {[String.capitalize(words)], state}
+    {words, state} = words(length, state, opening, entries)
+    {[capitalize(words)], state}
   end
 
-  defp paragraph(state, opening) do
+  defp paragraph(state, opening, entries) do
     {length, state} = between(3, 6, state)
-    {sentences, state} = repeat(length, state, opening, &sentence/2)
+    {sentences, state} = repeat(length, state, opening, &sentence(&1, &2, entries))
     {Enum.join(sentences, " "), state}
   end
 
-  defp sentence(state, opening) do
+  defp sentence(state, opening, entries) do
     {length, state} = between(4, 9, state)
-    {clause, state} = words(max(length, length(opening)), state, opening)
-    {ending, state} = second_clause(state)
-    {String.capitalize(clause) <> ending <> ".", state}
+    {clause, state} = words(max(length, length(opening)), state, opening, entries)
+    {ending, state} = second_clause(state, entries)
+    {capitalize(clause) <> ending <> ".", state}
   end
 
-  defp second_clause(state) do
+  defp second_clause(state, entries) do
     case :rand.uniform_s(state) do
       {chance, state} when chance < @comma_chance ->
         {length, state} = between(3, 7, state)
-        {clause, state} = words(length, state, [])
+        {clause, state} = words(length, state, [], entries)
         {", " <> clause, state}
 
       {_chance, state} ->
@@ -138,14 +137,40 @@ defmodule ElixirIpsum.Lorem do
     end
   end
 
-  defp words(count, state, opening) do
-    {picked, state} = Enum.map_reduce(1..count, state, fn _, state -> pick(state) end)
-    {(opening ++ picked) |> Enum.take(count) |> Enum.join(" "), state}
+  # String.capitalize/1 would also turn "API" into "Api".
+  defp capitalize(text) do
+    {first, rest} = String.split_at(text, 1)
+    String.upcase(first) <> rest
   end
 
-  defp pick(state) do
-    {index, state} = between(0, tuple_size(@word_tuple) - 1, state)
-    {elem(@word_tuple, index), state}
+  defp words(count, state, opening, entries) do
+    opening = Enum.take(opening, count)
+    {picked, state} = pick_words(count - length(opening), state, entries)
+    # Also draw the words that the opening replaced. Skipping them would change the text that
+    # existing seeds give.
+    {_replaced, state} = pick_words(length(opening), state, entries)
+    {Enum.join(opening ++ picked, " "), state}
+  end
+
+  # Picks entries until they add up to exactly `count` words. A phrase that is too long for
+  # the words that are left is dropped, and another entry is picked.
+  defp pick_words(0, state, _entries), do: {[], state}
+
+  defp pick_words(count, state, entries) do
+    {entry, state} = pick(state, entries)
+    size = entry |> String.split() |> length()
+
+    if size <= count do
+      {rest, state} = pick_words(count - size, state, entries)
+      {[entry | rest], state}
+    else
+      pick_words(count, state, entries)
+    end
+  end
+
+  defp pick(state, entries) do
+    {index, state} = between(0, tuple_size(entries) - 1, state)
+    {elem(entries, index), state}
   end
 
   # Only the first item gets the opening.

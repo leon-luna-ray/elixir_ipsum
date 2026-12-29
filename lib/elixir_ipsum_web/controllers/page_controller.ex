@@ -8,10 +8,10 @@ defmodule ElixirIpsumWeb.PageController do
   def home(conn, _params) do
     text =
       :paragraphs
-      |> Lorem.generate(1, seed: @seed, start_with_lorem: true)
+      |> Lorem.generate(1, seed: @seed)
       |> Lorem.to_text()
 
-    sample = %{text: text, type: :paragraphs, count: 1, seed: @seed}
+    sample = %{text: text, type: :paragraphs, count: 1, category: :classic, seed: @seed}
     render(conn, :home, sample: Jason.encode!(sample, pretty: true))
   end
 end

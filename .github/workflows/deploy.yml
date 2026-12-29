@@ -39,7 +39,7 @@ jobs:
     concurrency: deploy-production
     environment:
       name: production
-      url: https://ipsum.rayluna.app/
+      url: https://elixir-ipsum.rayluna.app/
     steps:
       - uses: actions/checkout@v7
       - uses: superfly/flyctl-actions/setup-flyctl@master

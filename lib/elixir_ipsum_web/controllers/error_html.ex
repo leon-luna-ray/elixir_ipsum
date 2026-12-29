@@ -17,11 +17,9 @@ defmodule ElixirIpsumWeb.ErrorHTML do
         <link rel="stylesheet" href={~p"/css/app.css"} />
       </head>
       <body>
-        <main class="page">
-          <div class="label">
-            <h1 class="label-name">{@heading}</h1>
-            <p class="label-line"><a href={~p"/"}>Go to the home page</a></p>
-          </div>
+        <main class="error-page">
+          <h1>{@heading}</h1>
+          <p><a href={~p"/"}>Go to the home page</a></p>
         </main>
       </body>
     </html>

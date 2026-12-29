@@ -14,7 +14,7 @@ defmodule ElixirIpsumWeb.ApiSpec do
       info: %Info{
         title: "Elixir Ipsum",
         version: to_string(Application.spec(:elixir_ipsum, :vsn)),
-        description: "Lorem ipsum, made to order. No key needed. [Back to the home page](/)"
+        description: "Lorem ipsum, made to order. [Back to the home page](/)"
       },
       servers: [%Server{url: "/"}],
       paths: Paths.from_router(ElixirIpsumWeb.Router)

@@ -9,17 +9,19 @@ defmodule ElixirIpsumWeb.Schemas do
     OpenApiSpex.schema(%{
       title: "Lorem",
       type: :object,
-      required: [:text, :type, :count, :seed],
+      required: [:text, :type, :count, :category, :seed],
       properties: %{
         text: %Schema{type: :string, description: "Paragraphs are separated by a blank line."},
         type: %Schema{type: :string, enum: ElixirIpsum.Lorem.kinds()},
         count: %Schema{type: :integer},
+        category: %Schema{type: :string, enum: ElixirIpsum.Lorem.categories()},
         seed: %Schema{type: :integer, description: "Send it back to get the same text again."}
       },
       example: %{
         text: "Lorem ipsum dolor sit amet, magna aliqua enim.",
         type: "sentences",
         count: 1,
+        category: "classic",
         seed: 42
       }
     })

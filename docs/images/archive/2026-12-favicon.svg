@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="bottle">
+    <path d="M25 3h14v8H25z" fill="#97301f"/>
+    <path d="M23 11h18v5h-3v7c0 3 13 5 13 14v19c0 3-2 5-5 5H18c-3 0-5-2-5-5V37c0-9 13-11 13-14v-7h-3z" fill="#c9791d"/>
+    <path d="M26 16h4v8c0 4-11 6-12 14h-5v-1c0-9 13-11 13-14z" fill="#efb95f"/>
+    <path d="M13 36h38v18H13z" fill="#fbf4e2"/>
+    <path d="M18 41h28v3H18zm0 6h19v3H18z" fill="#231a14"/>
+  </g>
+</svg>

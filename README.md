@@ -36,6 +36,7 @@ Then open [http://localhost:4000/](http://localhost:4000/). Code changes reload 
 |---|---|---|
 | `type` | `paragraphs`, `sentences`, `words`, `heading` | `paragraphs` |
 | `count` | Up to 20 paragraphs, 100 sentences or 500 words. Ignored for a heading. | `3` |
+| `category` | `classic` (Latin), `tech` (tech jargon), `gen_z`, `millennial` | `classic` |
 | `start_with_lorem` | `true`, `false` | `false` |
 | `format` | `json`, `text`, `html` | `json` |
 | `seed` | 0 to 2147483647. The same seed gives the same text. | random |
@@ -45,8 +46,10 @@ curl "https://ipsum.rayluna.app/api/v1/lorem?type=words&count=5&start_with_lorem
 ```
 
 ```json
-{ "count": 5, "type": "words", "text": "lorem ipsum dolor sit amet", "seed": 42 }
+{ "count": 5, "type": "words", "category": "classic", "text": "lorem ipsum dolor sit amet", "seed": 42 }
 ```
+
+`count` includes the words inside phrases: "no cap" is two words. Phrases are never cut in half.
 
 A wrong value returns status 422 and says what to fix:
 
@@ -61,16 +64,92 @@ A wrong value returns status 422 and says what to fix:
 | `/api/openapi` | OpenAPI description |
 | `/health` | Returns `{"status":"ok"}` |
 
-## How the code is organized
+## How it works
 
-A request goes through these files in order:
+This is what happens when someone asks for text:
 
-1. [`endpoint.ex`](./lib/elixir_ipsum_web/endpoint.ex) receives it. An endpoint is a list of *plugs*: functions that take the connection and return it changed, like middleware in Express.
-2. [`router.ex`](./lib/elixir_ipsum_web/router.ex) matches the path and picks a controller.
-3. [`lorem_controller.ex`](./lib/elixir_ipsum_web/controllers/lorem_controller.ex) describes the parameters, checks them and sends the response. Swagger UI and the table on the home page are built from the same description.
-4. [`lorem.ex`](./lib/elixir_ipsum/lorem.ex) makes the text. It knows nothing about the web, so it is the best file to read first.
+```mermaid
+flowchart TD
+    A["Browser or another app<br/>GET /api/v1/lorem?type=words&count=5"] --> B["endpoint.ex<br/>Receives every request"]
+    B -->|"A CSS, JS, font or image file"| C["priv/static<br/>Sent as it is"]
+    B -->|"Anything else"| D["router.ex<br/>Matches the path"]
+    D -->|"/"| E["page_controller.ex<br/>Prepares the example"]
+    E --> F["home.html.heex<br/>The HTML of the page"]
+    D -->|"/api/v1/lorem"| G["cors.ex<br/>Lets any website call the API"]
+    G --> H["lorem_controller.ex<br/>Checks the parameters"]
+    H -->|"Wrong value"| I["invalid_params.ex<br/>Status 422 and what to fix"]
+    H -->|"All good"| J["lorem.ex<br/>Makes the text"]
+    J <-->|"Picks words"| K["words.ex<br/>One list per category"]
+    J --> L["lorem_controller.ex<br/>Sends JSON, text or HTML"]
+```
 
-`lib/elixir_ipsum` holds the logic and `lib/elixir_ipsum_web` holds everything about HTTP. Tests are in `test`, and the `iex>` examples in `lorem.ex` run as tests too.
+The form on the home page takes the same route. [`app.js`](./priv/static/js/app.js) reads the form, calls `/api/v1/lorem` and shows the answer.
+
+### Files
+
+Start with the ones marked ⭐, in the order 1 to 4.
+
+```text
+elixir_ipsum/
+├── lib/                            All the Elixir code
+│   ├── elixir_ipsum/               The logic. Knows nothing about the web
+│   │   ├── application.ex          Starts the app, and restarts parts that crash
+│   │   ├── lorem.ex                ⭐ 1. Makes the text
+│   │   └── words.ex                The word list of each category
+│   ├── elixir_ipsum_web.ex         Imports that the web files share
+│   └── elixir_ipsum_web/           Everything about HTTP
+│       ├── endpoint.ex             ⭐ 2. The front door: every request starts here
+│       ├── router.ex               ⭐ 3. Which path goes to which controller
+│       ├── controllers/
+│       │   ├── lorem_controller.ex ⭐ 4. The API: parameters in, text out
+│       │   ├── invalid_params.ex   The answer to a wrong parameter
+│       │   ├── page_controller.ex  The home page
+│       │   ├── page_html.ex        Helper functions for the home page's HTML
+│       │   ├── page_html/
+│       │   │   └── home.html.heex  The home page's HTML
+│       │   ├── health_controller.ex    Tells Fly.io that the app is awake
+│       │   ├── fallback_controller.ex  Unknown paths under /api
+│       │   ├── error_html.ex       Error pages for browsers
+│       │   └── error_json.ex       Errors as JSON
+│       ├── components/
+│       │   ├── layouts.ex          The page title and description
+│       │   └── layouts/
+│       │       └── root.html.heex  The <head> and <body> around the page
+│       ├── plugs/                  Steps that add headers to a response
+│       │   ├── cors.ex             Lets any website call the API
+│       │   ├── page_security.ex    Security rules for the home page
+│       │   └── docs_security.ex    Security rules for Swagger UI
+│       ├── api_spec.ex             Describes the API for Swagger UI
+│       └── schemas.ex              Describes the JSON that the API returns
+├── priv/static/                    CSS, JavaScript, fonts and images
+├── test/                           Tests, in the same layout as lib
+├── config/                         Settings: config.exs for all, then one per environment
+│   └── runtime.exs                 Settings read when the app starts, such as the port
+├── mix.exs                         Dependencies and commands, like package.json
+├── mix.lock                        Exact versions, like package-lock.json
+├── Dockerfile                      Builds the app for development and for Fly.io
+├── docker-compose.yml              Runs it on your computer
+├── fly.toml                        Settings for Fly.io
+└── .github/workflows/deploy.yml    Tests and deploys each push to main
+```
+
+`_build` and `deps` are created for you, like `dist` and `node_modules`.
+
+### Words to know
+
+| In the code | What it means |
+|---|---|
+| `defmodule` | A named group of functions. There are no classes. |
+| `def`, `defp` | A public function, and one that only its own module can use |
+| `:words` | An atom: a fixed name, used like a constant |
+| `a \|> b()` | Passes `a` to `b` as its first argument, so steps read top to bottom |
+| `{text, state}` | A tuple: a few values returned together |
+| Two functions with the same name | Elixir runs the first one whose arguments match, often instead of `if` |
+| `conn` | The request and its response. Each step takes it and returns a changed copy. |
+| Plug | One of those steps, like middleware in Express |
+| `.heex` | An HTML template, like the `<template>` in a Vue file. `:for` is `v-for`, and `{name}` is `{{ name }}`. |
+| `~p"/docs"` | A path that is checked against the router when the code compiles |
+| `iex>` | An example in a comment. The ones in `lorem.ex` also run as tests. |
 
 ## Technologies
 

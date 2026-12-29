@@ -3,7 +3,6 @@
 .env
 _build
 deps
-assets
 cover
 doc
 docs

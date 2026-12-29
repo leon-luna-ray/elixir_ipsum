@@ -4,7 +4,7 @@ defmodule ElixirIpsumWeb.PageTest do
   test "the home page documents every parameter", %{conn: conn} do
     html = conn |> get(~p"/") |> html_response(200)
 
-    for name <- ~w(type count start_with_lorem format seed) do
+    for name <- ~w(type count category start_with_lorem format seed) do
       assert html =~ ~s(<th scope="row"><code>#{name}</code></th>)
     end
   end

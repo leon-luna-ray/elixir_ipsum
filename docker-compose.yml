@@ -1,10 +1,27 @@
-version: '3.4'
-
 services:
   app:
-    image: cs-ipsum
     build:
       context: .
-      dockerfile: Dockerfile
+      target: dev
     ports:
-      - "8000:80"
+      - "4000:4000"
+    volumes:
+      - .:/app
+      - deps:/app/deps
+      - build:/app/_build
+
+  # The real release image, limited like the Fly machine: docker compose --profile prod up prod --build
+  prod:
+    profiles: [prod]
+    build:
+      context: .
+      target: release
+    environment:
+      PORT: "8080"
+    ports:
+      - "4001:8080"
+    mem_limit: 256m
+
+volumes:
+  deps:
+  build:

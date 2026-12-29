@@ -1,0 +1,13 @@
+.git
+.github
+.env
+_build
+deps
+assets
+cover
+doc
+docs
+test
+tmp
+README.md
+erl_crash.dump

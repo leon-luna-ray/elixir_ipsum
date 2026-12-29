@@ -29,7 +29,7 @@ defmodule ElixirIpsumWeb.ApiTest do
       assert default == classic
     end
 
-    for category <- ~w(tech boomer gen_x millennial gen_z gen_alpha) do
+    for category <- ~w(tech millennial gen_z) do
       test "returns #{category} text in the documented shape", %{conn: conn} do
         path = "/api/v1/lorem?seed=42&category=" <> unquote(category)
         body = conn |> get(path) |> json_response(200)

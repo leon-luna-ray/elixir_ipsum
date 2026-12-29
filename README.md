@@ -36,7 +36,7 @@ Then open [http://localhost:4000/](http://localhost:4000/). Code changes reload 
 |---|---|---|
 | `type` | `paragraphs`, `sentences`, `words`, `heading` | `paragraphs` |
 | `count` | Up to 20 paragraphs, 100 sentences or 500 words. Ignored for a heading. | `3` |
-| `category` | `classic` (Latin), `tech` (tech jargon), `boomer`, `gen_x`, `millennial`, `gen_z`, `gen_alpha` | `classic` |
+| `category` | `classic` (Latin), `tech` (tech jargon), `millennial`, `gen_z` | `classic` |
 | `start_with_lorem` | `true`, `false` | `false` |
 | `format` | `json`, `text`, `html` | `json` |
 | `seed` | 0 to 2147483647. The same seed gives the same text. | random |
@@ -164,7 +164,7 @@ elixir_ipsum/
 
 - Live site: [https://ipsum.rayluna.app/](https://ipsum.rayluna.app/)
 - App URL: [https://elixir-ipsum.fly.dev/](https://elixir-ipsum.fly.dev/)
-- Repo: [https://github.com/leon-luna-ray/elixir_ipsum_api/](https://github.com/leon-luna-ray/elixir_ipsum_api/)
+- Repo: [https://github.com/leon-luna-ray/elixir_ipsum/](https://github.com/leon-luna-ray/elixir_ipsum/)
 
 ## Contact
 

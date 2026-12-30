@@ -8,6 +8,9 @@ defmodule ElixirIpsumWeb.Plugs.Cors do
 
   import Plug.Conn
 
+  # Browsers hide these from other websites unless they are listed
+  @exposed_headers "retry-after, x-ratelimit-limit, x-ratelimit-remaining"
+
   @impl true
   def init(opts), do: opts
 
@@ -15,6 +18,7 @@ defmodule ElixirIpsumWeb.Plugs.Cors do
   def call(conn, _opts) do
     conn
     |> put_resp_header("access-control-allow-origin", "*")
+    |> put_resp_header("access-control-expose-headers", @exposed_headers)
     |> put_resp_header("cache-control", "no-store")
     |> put_resp_header("x-content-type-options", "nosniff")
     |> answer_preflight()

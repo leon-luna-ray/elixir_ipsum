@@ -57,7 +57,29 @@ A wrong value returns status 422 and says what to fix:
 { "errors": [{ "field": "count", "message": "must be between 1 and 20 for paragraphs" }] }
 ```
 
-| Other routes | |
+### Rate limits
+
+| Who | Limit | Counted by |
+|---|---|---|
+| Everyone | 60 requests a minute | IP address |
+| Trusted apps, such as [Placeholdr](https://placeholdr.rayluna.app/) | 600 requests a minute | App |
+
+Every answer under `/api` has `x-ratelimit-limit` and `x-ratelimit-remaining` headers. Over the limit, the API returns status 429, and `retry-after` says how many seconds to wait. The counts are kept in memory, so this works for one machine only.
+
+To trust an app:
+
+1. Make a key: `openssl rand -hex 32`
+2. Save it on Fly.io as `name:key`. This replaces the whole list, so include every app, separated by commas:
+
+   ```sh
+   fly secrets set TRUSTED_CLIENTS="placeholdr:the-key"
+   ```
+
+3. Give the app the same key. It sends it as `Authorization: Bearer the-key`, from a server and never from a browser, where anyone could read it.
+
+### Other routes
+
+| Route | |
 |---|---|
 | `/` | Documentation and playground |
 | `/docs` | Swagger UI |
@@ -76,7 +98,10 @@ flowchart TD
     D -->|"/"| E["page_controller.ex<br/>Prepares the example"]
     E --> F["home.html.heex<br/>The HTML of the page"]
     D -->|"/api/v1/lorem"| G["cors.ex<br/>Lets any website call the API"]
-    G --> H["lorem_controller.ex<br/>Checks the parameters"]
+    G --> R["rate_limit.ex<br/>Counts the caller's requests"]
+    R -->|"Too many"| S["Status 429 and how long to wait"]
+    R <-->|"Adds one"| T["rate_limiter.ex<br/>Keeps the counts in memory"]
+    R -->|"All good"| H["lorem_controller.ex<br/>Checks the parameters"]
     H -->|"Wrong value"| I["invalid_params.ex<br/>Status 422 and what to fix"]
     H -->|"All good"| J["lorem.ex<br/>Makes the text"]
     J <-->|"Picks words"| K["words.ex<br/>One list per category"]
@@ -94,6 +119,7 @@ elixir_ipsum/
 ├── lib/                            All the Elixir code
 │   ├── elixir_ipsum/               The logic. Knows nothing about the web
 │   │   ├── application.ex          Starts the app, and restarts parts that crash
+│   │   ├── rate_limiter.ex         Counts requests per caller
 │   │   ├── lorem.ex                ⭐ 1. Makes the text
 │   │   └── words.ex                The word list of each category
 │   ├── elixir_ipsum_web.ex         Imports that the web files share
@@ -115,8 +141,9 @@ elixir_ipsum/
 │       │   ├── layouts.ex          The page title and description
 │       │   └── layouts/
 │       │       └── root.html.heex  The <head> and <body> around the page
-│       ├── plugs/                  Steps that add headers to a response
+│       ├── plugs/                  Steps that run before a controller
 │       │   ├── cors.ex             Lets any website call the API
+│       │   ├── rate_limit.ex       Stops callers that send too many requests
 │       │   ├── page_security.ex    Security rules for the home page
 │       │   └── docs_security.ex    Security rules for Swagger UI
 │       ├── api_spec.ex             Describes the API for Swagger UI

@@ -122,6 +122,10 @@
         A wrong value returns status 422 and a JSON list of what to fix. JSON responses include the
         seed, so you can send it back to get the same text again.
       </p>
+      <p>
+        You can send 60 requests a minute. After that, the API returns status 429, and the
+        <code>retry-after</code> header says how many seconds to wait.
+      </p>
     </section>
 
     <section aria-labelledby="routes-title">

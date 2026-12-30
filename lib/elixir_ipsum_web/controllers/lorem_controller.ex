@@ -65,7 +65,10 @@ defmodule ElixirIpsumWeb.LoremController do
           "text/html" => %MediaType{schema: %Schema{type: :string}}
         }
       },
-      unprocessable_entity: {"A parameter was wrong", "application/json", Schemas.Errors}
+      unprocessable_entity: {"A parameter was wrong", "application/json", Schemas.Errors},
+      too_many_requests:
+        {"Too many requests this minute. The retry-after header says how many seconds to wait",
+         "application/json", Schemas.Errors}
     ]
 
   def show(conn, %{type: :heading} = params), do: respond(conn, %{params | count: 1})

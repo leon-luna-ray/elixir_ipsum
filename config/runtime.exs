@@ -9,6 +9,17 @@ end
 if config_env() != :test do
   config :elixir_ipsum, ElixirIpsumWeb.Endpoint,
     http: [port: String.to_integer(System.get_env("PORT", "4000"))]
+
+  # Apps with a higher rate limit, written as "name:key,name:key"
+  trusted_clients =
+    for client <- String.split(System.get_env("TRUSTED_CLIENTS", ""), ",", trim: true) do
+      case client |> String.trim() |> String.split(":", parts: 2) do
+        [name, key] when name != "" and key != "" -> {name, key}
+        _ -> raise "TRUSTED_CLIENTS must look like name:key,name:key"
+      end
+    end
+
+  config :elixir_ipsum, trusted_clients: trusted_clients
 end
 
 if config_env() == :dev do

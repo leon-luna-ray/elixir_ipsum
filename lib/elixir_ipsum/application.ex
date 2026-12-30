@@ -9,6 +9,7 @@ defmodule ElixirIpsum.Application do
   def start(_type, _args) do
     children = [
       {Phoenix.PubSub, name: ElixirIpsum.PubSub},
+      ElixirIpsum.RateLimiter,
       ElixirIpsumWeb.Endpoint
     ]
 

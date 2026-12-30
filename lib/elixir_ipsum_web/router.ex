@@ -18,6 +18,10 @@ defmodule ElixirIpsumWeb.Router do
     plug OpenApiSpex.Plug.PutApiSpec, module: ElixirIpsumWeb.ApiSpec
   end
 
+  pipeline :rate_limited do
+    plug ElixirIpsumWeb.Plugs.RateLimit
+  end
+
   scope "/", ElixirIpsumWeb do
     pipe_through :browser
 
@@ -39,7 +43,7 @@ defmodule ElixirIpsumWeb.Router do
   end
 
   scope "/api" do
-    pipe_through :api
+    pipe_through [:api, :rate_limited]
 
     get "/openapi", OpenApiSpex.Plug.RenderSpec, []
     get "/v1/lorem", ElixirIpsumWeb.LoremController, :show

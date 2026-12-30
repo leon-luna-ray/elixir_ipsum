@@ -15,6 +15,9 @@ defmodule ElixirIpsumWeb.ConnCase do
   end
 
   setup do
-    {:ok, conn: Phoenix.ConnTest.build_conn()}
+    # Each test gets its own address, so that tests don't use up each other's rate limit
+    ip = "test-#{System.unique_integer([:positive])}"
+    conn = Plug.Conn.put_req_header(Phoenix.ConnTest.build_conn(), "fly-client-ip", ip)
+    {:ok, conn: conn}
   end
 end
